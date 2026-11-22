@@ -91,6 +91,6 @@ fuse2
 openssl
 rsync
 jq
-neofetch
+fastfetch
 fortune-mod
 cowsay
