@@ -70,12 +70,12 @@ astro_dmx
 gpsd
 chrony
 
-# AstroArch packages ([astromatto])
-astroarch-bridge
-astroarch-status-notifications
-astromonitor
-astroarch-tools
-astroarch-updates
+# AstroArch packages ([astromatto]) Pas encore pret pour x86
+#astroarch-bridge
+#astroarch-status-notifications
+#astromonitor
+#astroarch-tools
+#astroarch-updates
 
 # System and tools
 base-devel
