@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = grub
+
+[Action]
+Description = Reinstalling the GRUB boot code (BIOS and UEFI) after a grub upgrade
+When = PostTransaction
+Exec = /usr/lib/astroarch/grub-reinstall.sh

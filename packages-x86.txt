@@ -1,0 +1,29 @@
+# Packages for the x86_64 image (PCs and mini PCs), installed by astroarch_build.sh on top of
+# packages.txt. The build of the Raspberry Pi and other aarch64 boards does not read this file.
+
+# Kernel, firmware and CPU microcode
+linux
+linux-headers
+linux-firmware
+intel-ucode
+amd-ucode
+mkinitcpio
+
+# Bootloader: one GRUB for BIOS and UEFI (hybrid image)
+grub
+efibootmgr
+dosfstools
+
+# Graphics: open source drivers. The proprietary NVIDIA driver is not here: it is chosen
+# per machine after the first boot
+mesa
+vulkan-icd-loader
+vulkan-intel
+vulkan-radeon
+
+# Hardware of a PC
+lm_sensors
+smartmontools
+nvme-cli
+sof-firmware
+wireless-regdb

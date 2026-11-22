@@ -3,6 +3,21 @@ set -e
 
 # Grab the OS architecture for further forked logic
 ARCH=$(uname -m)
+
+# Platform: x86 for PCs and mini PCs, arm for every aarch64 board (Raspberry Pi and others).
+# The arm branches are the build as it always was.
+case "$ARCH" in
+    x86_64)  PLATFORM=x86 ;;
+    aarch64) PLATFORM=arm ;;
+    *) echo "Unsupported architecture: $ARCH" >&2; exit 1 ;;
+esac
+is_x86() { [ "$PLATFORM" = x86 ]; }
+is_arm() { [ "$PLATFORM" = arm ]; }
+
+# Where the AstroArch repository is cloned from (set them to build a fork or a branch)
+ASTROARCH_REPO=${ASTROARCH_REPO:-https://github.com/devDucks/astroarch.git}
+ASTROARCH_BRANCH=${ASTROARCH_BRANCH:-main}
+
 HAS_VIRT=$(command -v systemd-detect-virt >/dev/null 2>&1 && echo 1 || echo 0)
 
 is_container() {
@@ -45,7 +60,11 @@ if [ "$HAS_VIRT" -eq 0 ]; then
 fi
 
 # Bootstrap pacman-key
-pacman-key --init && pacman-key --populate archlinuxarm
+if is_x86; then
+    pacman-key --init && pacman-key --populate archlinux
+else
+    pacman-key --init && pacman-key --populate archlinuxarm
+fi
 
 # Update all packages now
 pacman -Syu --noconfirm
@@ -66,7 +85,7 @@ su astronaut -c "mkdir -p /home/astronaut/Pictures/wallpapers"
 su astronaut -c "mkdir -p /home/astronaut/Desktop"
 
 # Pull the brain repo, this will be used for scripting out the final image
-su astronaut -c "git clone https://github.com/devDucks/astroarch.git /home/astronaut/.astroarch"
+su astronaut -c "git clone --branch '$ASTROARCH_BRANCH' '$ASTROARCH_REPO' /home/astronaut/.astroarch"
 
 # Uncomment en_US UTF8 and generate locale files
 sed -i -e 's/#en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/g' /etc/locale.gen
@@ -77,9 +96,17 @@ export LC_ALL=en_US.UTF-8
 
 # The packages of AstroArch: packages.txt, the same list the image build installs in
 # docker (there --needed finds them all installed already)
-pacman -Syu --needed --noconfirm --ask 4 $(grep -Ev '^\s*(#|$)' /home/astronaut/.astroarch/packages.txt)
-# The Raspberry Pi kernel (the image build changes this line for other boards)
-pacman -Syu linux-rpi linux-rpi-headers linux-firmware --noconfirm --ask 4
+PACKAGE_LISTS=/home/astronaut/.astroarch/packages.txt
+if is_x86; then
+    # Kernel, firmware, microcode and bootloader of the PC image
+    PACKAGE_LISTS="$PACKAGE_LISTS /home/astronaut/.astroarch/packages-x86.txt"
+fi
+pacman -Syu --needed --noconfirm --ask 4 $(cat $PACKAGE_LISTS | grep -Ev '^\s*(#|$)')
+# The Raspberry Pi kernel (the image build changes this line for other boards).
+# On x86 the kernel comes from packages-x86.txt, installed above
+if is_arm; then
+    pacman -Syu linux-rpi linux-rpi-headers linux-firmware --noconfirm --ask 4
+fi
 
 # Allow wheelers to sudo without password to install packages
 sed -i 's/# %wheel ALL=(ALL:ALL) NOPASSWD: ALL/%wheel ALL=(ALL:ALL) NOPASSWD: ALL/g' /etc/sudoers
@@ -137,7 +164,9 @@ ln -s /home/astronaut/.astroarch/configs/.astroarch.version /home/astronaut/.ast
 cp /home/astronaut/.astroarch/configs/81-wifi-powersave.rules /etc/udev/rules.d/81-wifi-powersave.rules
 
 # Udev rule to force the brcmfmac driver to keep the name “wlan0” for Wi-Fi
-cp /home/astronaut/.astroarch/configs/99-brcmfmac.rules /etc/udev/rules.d/99-brcmfmac.rules
+if is_arm; then
+    cp /home/astronaut/.astroarch/configs/99-brcmfmac.rules /etc/udev/rules.d/99-brcmfmac.rules
+fi
 
 # Polkit rules go here
 cp /home/astronaut/.astroarch/configs/99-polkit-power.rules /etc/polkit-1/rules.d/
@@ -262,7 +291,9 @@ ln -sfn /home/astronaut/.astroarch/configs/kwin/astroarch-keep-windows-visible /
 ln -sf /usr/share/zoneinfo/Europe/London /etc/localtime
 
 # If we are on a raspberry let's adjust /boot/config.txt
-cp /home/astronaut/.astroarch/configs/config.txt /boot/config.txt
+if is_arm; then
+    cp /home/astronaut/.astroarch/configs/config.txt /boot/config.txt
+fi
 
 install -o root -g root -m 644 /home/astronaut/.astroarch/configs/kdeglobals /etc/xdg/
 
@@ -353,7 +384,9 @@ ln -snf /home/astronaut/.astroarch/desktop/update-astroarch-kiosk.desktop /home/
 su astronaut -c "echo $'[Wallet]\nEnabled=false' > /home/astronaut/.config/kwalletrc"
 
 # Modprobe brcmfmac
-bash -c "echo \"options brcmfmac feature_disable=0x282000\" > /etc/modprobe.d/brcmfmac.conf"
+if is_arm; then
+    bash -c "echo \"options brcmfmac feature_disable=0x282000\" > /etc/modprobe.d/brcmfmac.conf"
+fi
 
 # Fix 'Insecure completion-dependent directories detected'
 chmod -R go-w /home/astronaut /home/astronaut-kiosk
@@ -398,8 +431,16 @@ chmod 644 /var/lib/systemd/linger/astronaut-kiosk
 # (and root's password is alarm): back to Arch's default, root only with a key
 rm -f /etc/ssh/sshd_config.d/10-root-password.conf
 
-# Override cmdline.txt
-echo "root=UUID=$(blkid -s UUID -o value /dev/vda2) rw rootwait console=tty1 fsck.repair=yes video=HDMI-A-1:1920x1080M@60D" > /boot/cmdline.txt
+if is_arm; then
+    # Override cmdline.txt
+    echo "root=UUID=$(blkid -s UUID -o value /dev/vda2) rw rootwait console=tty1 fsck.repair=yes video=HDMI-A-1:1920x1080M@60D" > /boot/cmdline.txt
+else
+    # x86: the initramfs, grub.cfg and fstab are written by the image build, the UUIDs of the
+    # disk are only known there. Here only what keeps GRUB right after an upgrade of its package
+    install -Dm755 /home/astronaut/.astroarch/scripts/x86/grub-reinstall.sh /usr/lib/astroarch/grub-reinstall.sh
+    install -Dm644 /home/astronaut/.astroarch/configs/x86/grub-reinstall.hook /etc/pacman.d/hooks/90-astroarch-grub-reinstall.hook
+    mkdir -p /boot/efi
+fi
 
 # Reboot and enjoy now, if QEMU stop and add indexes
 if [ "$HAS_VIRT" -eq 0 ]; then
