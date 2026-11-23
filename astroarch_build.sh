@@ -439,7 +439,6 @@ else
     # disk are only known there. Here only what keeps GRUB right after an upgrade of its package
     install -Dm755 /home/astronaut/.astroarch/scripts/x86/grub-reinstall.sh /usr/lib/astroarch/grub-reinstall.sh
     install -Dm644 /home/astronaut/.astroarch/configs/x86/grub-reinstall.hook /etc/pacman.d/hooks/90-astroarch-grub-reinstall.hook
-    mkdir -p /boot/efi
 fi
 
 # Reboot and enjoy now, if QEMU stop and add indexes
