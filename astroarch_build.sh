@@ -439,6 +439,9 @@ else
     # disk are only known there. Here only what keeps GRUB right after an upgrade of its package
     install -Dm755 /home/astronaut/.astroarch/scripts/x86/grub-reinstall.sh /usr/lib/astroarch/grub-reinstall.sh
     install -Dm644 /home/astronaut/.astroarch/configs/x86/grub-reinstall.hook /etc/pacman.d/hooks/90-astroarch-grub-reinstall.hook
+    # Secure Boot (shim + MOK): inactive unless the image was built with a key
+    install -Dm755 /home/astronaut/.astroarch/scripts/x86/secureboot.sh /usr/lib/astroarch/secureboot.sh
+    install -Dm644 /home/astronaut/.astroarch/configs/x86/secureboot-kernel.hook /etc/pacman.d/hooks/95-astroarch-secureboot-kernel.hook
 fi
 
 # Reboot and enjoy now, if QEMU stop and add indexes

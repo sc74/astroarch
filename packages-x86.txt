@@ -14,6 +14,10 @@ grub
 efibootmgr
 dosfstools
 
+# Secure Boot (shim + MOK): signing and key management, used by the image build and the update hooks
+sbsigntools
+mokutil
+
 # Graphics: open source drivers. The proprietary NVIDIA driver is not here: it is chosen
 # per machine after the first boot
 mesa

@@ -2,8 +2,9 @@
 Operation = Upgrade
 Type = Package
 Target = grub
+Target = shim-signed-bin
 
 [Action]
-Description = Reinstalling the GRUB boot code (BIOS and UEFI) after a grub upgrade
+Description = Reinstalling the GRUB boot code (BIOS and UEFI, shim when Secure Boot is set up)
 When = PostTransaction
 Exec = /usr/lib/astroarch/grub-reinstall.sh
