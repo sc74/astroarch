@@ -206,6 +206,15 @@ ln -s /usr/lib/systemd/system/avahi-daemon.service /etc/systemd/system/multi-use
 ln -s /usr/lib/systemd/system/nmb.service /etc/systemd/system/multi-user.target.wants/nmb.service
 ln -s /usr/lib/systemd/system/smb.service /etc/systemd/system/multi-user.target.wants/smb.service
 
+# x86: the network is managed by NetworkManager and dhcpcd. systemd-networkd (enabled by the Arch preset)
+# manages nothing here and its wait-online unit times out after 2 minutes, which delays everything that
+# waits for network-online.target (smb, nmb, packagekit...). NetworkManager's own wait-online replaces it.
+if [ "$PLATFORM" = x86 ]; then
+    systemctl --root=/ disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
+    systemctl --root=/ mask systemd-networkd-wait-online.service
+    systemctl --root=/ enable NetworkManager-wait-online.service
+fi
+
 # Enable also the AP creation and resize scripts
 ln -s /etc/systemd/system/create_ap.service /etc/systemd/system/multi-user.target.wants/create_ap.service
 ln -s /etc/systemd/system/resize_once.service /etc/systemd/system/multi-user.target.wants/resize_once.service
