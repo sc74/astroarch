@@ -55,9 +55,9 @@ function astro-rollback-indi()
     setopt localoptions rmstarsilent
     mkdir -p ~/.rollback
     cd ~/.rollback
-    wget -O indi-3rdparty-drivers-${INDI_DRIVERS_ROLLBACK_VERSION}-aarch64.pkg.tar.xz http://astromatto.com:9000/aarch64/indi-3rdparty-drivers-${INDI_DRIVERS_ROLLBACK_VERSION}-aarch64.pkg.tar.xz
-    wget -O libindi-${INDI_ROLLBACK_VERSION}-aarch64.pkg.tar.xz http://astromatto.com:9000/aarch64/libindi-${INDI_ROLLBACK_VERSION}-aarch64.pkg.tar.xz
-    wget -O indi-3rdparty-libs-${INDI_LIBS_ROLLBACK_VERSION}-aarch64.pkg.tar.xz http://astromatto.com:9000/aarch64/indi-3rdparty-libs-${INDI_LIBS_ROLLBACK_VERSION}-aarch64.pkg.tar.xz
+    wget -O indi-3rdparty-drivers-${INDI_DRIVERS_ROLLBACK_VERSION}-$(uname -m).pkg.tar.xz http://astromatto.com:9000/$(uname -m)/indi-3rdparty-drivers-${INDI_DRIVERS_ROLLBACK_VERSION}-$(uname -m).pkg.tar.xz
+    wget -O libindi-${INDI_ROLLBACK_VERSION}-$(uname -m).pkg.tar.xz http://astromatto.com:9000/$(uname -m)/libindi-${INDI_ROLLBACK_VERSION}-$(uname -m).pkg.tar.xz
+    wget -O indi-3rdparty-libs-${INDI_LIBS_ROLLBACK_VERSION}-$(uname -m).pkg.tar.xz http://astromatto.com:9000/$(uname -m)/indi-3rdparty-libs-${INDI_LIBS_ROLLBACK_VERSION}-$(uname -m).pkg.tar.xz
     sudo pacman -U libindi* indi* --noconfirm
     cd - > /dev/null 2>&1
     rm -rf ~/.rollback/*
@@ -68,7 +68,7 @@ function astro-rollback-kstars()
     setopt localoptions rmstarsilent
     mkdir -p ~/.rollback
     cd ~/.rollback
-    wget -O kstars-${KSTARS_ROLLBACK_VERSION}-aarch64.pkg.tar.xz http://astromatto.com:9000/aarch64/kstars-${KSTARS_ROLLBACK_VERSION}-aarch64.pkg.tar.xz
+    wget -O kstars-${KSTARS_ROLLBACK_VERSION}-$(uname -m).pkg.tar.xz http://astromatto.com:9000/$(uname -m)/kstars-${KSTARS_ROLLBACK_VERSION}-$(uname -m).pkg.tar.xz
     sudo pacman -U kstars* --noconfirm
     cd - > /dev/null 2>&1
     rm -rf ~/.rollback/*

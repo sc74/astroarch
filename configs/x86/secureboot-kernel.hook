@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = linux
+
+[Action]
+Description = Signing the kernel for Secure Boot (MOK)
+When = PostTransaction
+Depends = sbsigntools
+Exec = /usr/lib/astroarch/secureboot.sh sign-kernel

@@ -72,12 +72,12 @@ gpsd
 python-cairo
 chrony
 
-# AstroArch packages ([astromatto])
-astroarch-bridge
-astroarch-status-notifications
-astromonitor
-astroarch-tools
-astroarch-updates
+# AstroArch packages ([astromatto]) Pas encore pret pour x86
+#astroarch-bridge
+#astroarch-status-notifications
+#astromonitor
+#astroarch-tools
+#astroarch-updates
 
 # System and tools
 base-devel
@@ -93,6 +93,6 @@ fuse2
 openssl
 rsync
 jq
-neofetch
+fastfetch
 fortune-mod
 cowsay
