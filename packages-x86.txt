@@ -14,6 +14,10 @@ grub
 efibootmgr
 dosfstools
 
+# Dual-boot OS detection
+os-prober
+ntfs-3g
+
 # Secure Boot (shim + MOK): signing and key management, used by the image build and the update hooks
 sbsigntools
 mokutil
